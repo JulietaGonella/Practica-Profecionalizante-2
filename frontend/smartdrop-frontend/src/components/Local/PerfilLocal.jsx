@@ -7,7 +7,7 @@ import './css/Local.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-export const PerfilLocal = () => {
+export const PerfilLocal = ({ onPerfilActualizado }) => {
     const [localData, setLocalData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
@@ -42,6 +42,8 @@ export const PerfilLocal = () => {
                 banner: resolverUrl(data.banner_url),
                 foto: resolverUrl(data.foto_url)
             });
+
+            return data;
         } catch (err) {
             console.error('Error al obtener perfil:', err);
             setMensaje({ tipo: 'error', texto: 'No se pudo cargar la información del local.' });
@@ -92,7 +94,10 @@ export const PerfilLocal = () => {
 
             setMensaje({ tipo: 'exito', texto: '¡Perfil actualizado exitosamente!' });
             setEditando(false);
-            await cargarPerfil();
+            const perfilActualizado = await cargarPerfil();
+            if (perfilActualizado) {
+                onPerfilActualizado?.(perfilActualizado);
+            }
         } catch (err) {
             setMensaje({
                 tipo: 'error',

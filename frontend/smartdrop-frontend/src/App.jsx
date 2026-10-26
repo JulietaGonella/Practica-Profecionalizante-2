@@ -370,7 +370,14 @@ const LocalInicio = () => {
       {seccionActiva === 'comandera' && <ComanderaLocal />}
       {seccionActiva === 'productos' && local && <GestionMenuLocal localId={local.id} />}
       {seccionActiva === 'horarios' && <GestionHorariosLocal />}
-      {seccionActiva === 'perfil' && local && <PerfilLocal />}
+      {seccionActiva === 'perfil' && local && (
+        <PerfilLocal onPerfilActualizado={(perfilActualizado) => {
+          setLocal((prev) => ({
+            ...prev,
+            ...perfilActualizado,
+          }));
+        }} />
+      )}
 
     </div>
   );
