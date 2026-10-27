@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { estaLocalAbierto, obtenerResumenHorarios } from '../../utils/horarios';
 import { getCategoriasComerciales } from '../../api/productService';
+import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importamos los estilos unificados
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -67,7 +68,7 @@ export const LocalesLista = ({ locales = [] }) => {
       {/* Encabezado */}
       <div className="sd-locales-header">
         <div className="sd-locales-title">
-          <div className="sd-locales-title__icon">🏪</div>
+          <div className="sd-locales-title__icon"><Icon name="store" size={24} /></div>
           <span>Locales Disponibles</span>
         </div>
       </div>
@@ -75,7 +76,7 @@ export const LocalesLista = ({ locales = [] }) => {
       {/* Barra de Búsqueda y Filtros */}
       <div className="sd-filters-bar">
         <div className="sd-search-input-wrapper">
-          <span className="admin-icon">🔍</span>
+          <span className="admin-icon"><Icon name="search" size={18} /></span>
           <input
             type="text"
             placeholder="Buscar local o tipo de comida (Ej: Hamburguesas, Pizzería)..."
@@ -90,10 +91,10 @@ export const LocalesLista = ({ locales = [] }) => {
           onChange={(e) => setCategoriaSeleccionada(e.target.value)}
           className="sd-select-filter"
         >
-          <option value="todas">🏷️ Todas las Categorías</option>
+          <option value="todas">Todas las Categorías</option>
           {categoriasLista.map((cat) => (
             <option key={cat.id} value={cat.nombre}>
-              🍔 {cat.nombre}
+              {cat.nombre}
             </option>
           ))}
         </select>
@@ -102,7 +103,7 @@ export const LocalesLista = ({ locales = [] }) => {
       {/* Listado de Locales Filtrados */}
       {!localesFiltrados || localesFiltrados.length === 0 ? (
         <div className="admin-state">
-          <span>🚫 No se encontraron locales que coincidan con la búsqueda.</span>
+          <span className="sd-icon-text"><Icon name="ban" size={18} /> No se encontraron locales que coincidan con la búsqueda.</span>
         </div>
       ) : (
         <div className="sd-locales-grid">
@@ -149,7 +150,8 @@ export const LocalesLista = ({ locales = [] }) => {
                   </div>
 
                   <p className="sd-store-card__address">
-                    <span>📍</span> {local.direccion}
+                    <Icon name="pin" size={15} />
+                    <span>{local.direccion}</span>
                   </p>
 
                   {local.categorias && local.categorias.length > 0 && (
@@ -164,12 +166,12 @@ export const LocalesLista = ({ locales = [] }) => {
 
                   {tieneDiasInactivos ? (
                     <div className="sd-store-schedule-alert sd-store-schedule-alert--warning">
-                      <span>🚫</span>
+                      <Icon name="ban" size={15} />
                       <span>Cerrado los días: {diasInactivos.join(', ')}</span>
                     </div>
                   ) : (
                     <div className="sd-store-schedule-alert sd-store-schedule-alert--success">
-                      <span>⚡</span>
+                      <Icon name="zap" size={15} />
                       <span>Abre todos los días de la semana</span>
                     </div>
                   )}
@@ -182,7 +184,11 @@ export const LocalesLista = ({ locales = [] }) => {
                       abierto ? 'admin-btn--primary' : 'admin-btn--outline'
                     }`}
                   >
-                    {abierto ? '🍽️ Ver Menú' : '👁️ Ver Menú (Cerrado)'}
+                    {abierto ? (
+                      <><Icon name="utensils" size={16} /> Ver Menú</>
+                    ) : (
+                      <><Icon name="eye" size={16} /> Ver Menú (Cerrado)</>
+                    )}
                   </button>
                 </div>
               </div>

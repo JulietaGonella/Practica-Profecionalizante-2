@@ -5,6 +5,7 @@ import { getLocales, getProductos } from '../../api/catalogService';
 import { LocalesLista } from './LocalesLista';
 import { ProductosLocal } from './ProductosLocal';
 import { DetalleProducto } from './DetalleProducto';
+import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importamos los estilos unificados del cliente
 
 export const CatalogoCliente = ({ onAgregarAlCarrito }) => {
@@ -52,7 +53,7 @@ export const CatalogoCliente = ({ onAgregarAlCarrito }) => {
     return (
       <div className="sd-container">
         <div className="sd-state sd-state--error">
-          <span>⚠️ {error}</span>
+          <span className="sd-icon-text"><Icon name="alert" size={18} /> {error}</span>
         </div>
       </div>
     );

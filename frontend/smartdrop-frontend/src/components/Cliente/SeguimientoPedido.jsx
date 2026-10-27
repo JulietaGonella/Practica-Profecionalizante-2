@@ -5,7 +5,21 @@ import { getPedidoById, getOrderTracking } from '../../api/ordersService';
 import api from '../../api/axios';
 import { obtenerEstadoEfectivoCliente, SECUENCIA_ESTADOS } from '../../utils/estados';
 import L from 'leaflet';
+import { Icon, iconoSvg, sinEmoji } from '../../components/Cliente/icon';
 import '../../components/Cliente/CSS/Cliente.css'; // 👈 Importación correcta de los estilos unificados
+
+// Colores de los marcadores del mapa y de la leyenda (paleta SmartDrop).
+const COLORES_MARCADOR = {
+  local: '#245FC7',
+  retirado: '#16804A',
+  rechazado: '#B42332',
+  cliente: '#17243A',
+  repartidor: '#F47A16'
+};
+
+// HTML de un marcador circular con icono SVG para L.divIcon.
+const crearHtmlPin = (icono, color, estiloExtra = '') =>
+  `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background-color:${color};color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);${estiloExtra}">${iconoSvg(icono, { size: 16 })}</div>`;
 
 export const SeguimientoPedido = () => {
   const { ordenId } = useParams();
@@ -16,9 +30,9 @@ export const SeguimientoPedido = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isSimulating, setIsSimulating] = useState(false);
-  const [mensajeBanner, setMensajeBanner] = useState(''); // 🟢 Estado para el banner visual estético
+  const [mensajeBanner, setMensajeBanner] = useState(''); // Estado para el banner visual estético
 
-  // 📍 Estado para almacenar las coordenadas GPS del repartidor en tiempo real
+  // Estado para almacenar las coordenadas GPS del repartidor en tiempo real
   const [repartidorGps, setRepartidorGps] = useState(null);
 
   const mapRef = useRef(null);
@@ -108,7 +122,7 @@ export const SeguimientoPedido = () => {
           } else if (mapInstanceRef.current) {
             const repIcon = L.divIcon({
               className: 'custom-pin',
-              html: '<div style="background-color: #f59f00; color: white; padding: 6px; border-radius: 50%; text-align: center; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.3s ease;">🚴</div>',
+              html: crearHtmlPin('bike', COLORES_MARCADOR.repartidor, 'transition: transform 0.3s ease;'),
               iconSize: [30, 30]
             });
 
@@ -189,7 +203,7 @@ export const SeguimientoPedido = () => {
 
       const clienteIcon = L.divIcon({
         className: 'custom-pin',
-        html: '<div style="background-color: #2b8a3e; color: white; padding: 6px; border-radius: 50%; text-align: center; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">🏠</div>',
+        html: crearHtmlPin('home', COLORES_MARCADOR.cliente),
         iconSize: [30, 30]
       });
 
@@ -202,23 +216,24 @@ export const SeguimientoPedido = () => {
 
     // 3. Renderizar o actualizar marcadores visuales de los locales
     localesMap.forEach((local, idLocal) => {
-      let bgColor = '#1c7ed6';
-      let iconEmoji = '🏪';
+      let bgColor = COLORES_MARCADOR.local;
+      let iconName = 'store';
       let opacity = 1;
-      let estadoTexto = '⏳ Esperando retiro';
+      let estadoTexto = 'Esperando retiro';
 
       if (local.todosRechazados) {
-        bgColor = '#e03131';
-        iconEmoji = '❌';
+        bgColor = COLORES_MARCADOR.rechazado;
+        iconName = 'x';
         opacity = 0.5;
-        estadoTexto = '❌ Productos Rechazados (No requiere visita)';
+        estadoTexto = 'Productos Rechazados (No requiere visita)';
       } else if (local.retirado) {
-        bgColor = '#20c997';
+        bgColor = COLORES_MARCADOR.retirado;
+        iconName = 'check';
         opacity = 0.6;
-        estadoTexto = '✅ Productos Retirados';
+        estadoTexto = 'Productos Retirados';
       }
 
-      const iconHtml = `<div style="background-color: ${bgColor}; color: white; padding: 6px; border-radius: 50%; text-align: center; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3); opacity: ${opacity}; transition: all 0.4s ease;">${iconEmoji}</div>`;
+      const iconHtml = crearHtmlPin(iconName, bgColor, `opacity: ${opacity}; transition: all 0.4s ease;`);
 
       const localIcon = L.divIcon({
         className: 'custom-pin',
@@ -298,7 +313,7 @@ export const SeguimientoPedido = () => {
   if (error) {
     return (
       <div className="sd-container">
-        <div className="admin-banner admin-banner--error">⚠️ {error}</div>
+        <div className="admin-banner admin-banner--error"><Icon name="alert" size={18} /> {error}</div>
       </div>
     );
   }
@@ -351,19 +366,19 @@ export const SeguimientoPedido = () => {
     <div className="sd-container">
       <div className="sd-tracking-container">
         <h2 style={{ color: 'var(--sd-navy)', fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>
-          📦 Seguimiento del Pedido #{orden.IDorden || ordenId}
+          <Icon name="package" size={22} /> Seguimiento del Pedido #{orden.IDorden || ordenId}
         </h2>
 
-        {/* 🟢 Banner visual estético para notificaciones / errores de pago */}
+        {/* Banner visual estético para notificaciones / errores de pago */}
         {mensajeBanner && (
           <div className="sd-tracking-banner">
-            <span>{mensajeBanner}</span>
+            <span>{sinEmoji(mensajeBanner)}</span>
             <button
               onClick={() => setMensajeBanner('')}
               className="admin-btn admin-btn--ghost admin-btn--sm"
               style={{ color: 'var(--sd-info)', padding: '2px 6px' }}
             >
-              ✕
+              <Icon name="x" size={14} />
             </button>
           </div>
         )}
@@ -371,7 +386,7 @@ export const SeguimientoPedido = () => {
         {/* MAPA DE SEGUIMIENTO */}
         <div className="sd-tracking-map-section">
           <h4 style={{ color: 'var(--sd-navy)', fontSize: '0.95rem', fontWeight: 700, margin: 0 }}>
-            🗺️ Mapa de Seguimiento en Vivo
+            <Icon name="map" size={18} /> Mapa de Seguimiento en Vivo
           </h4>
 
           <div
@@ -381,12 +396,12 @@ export const SeguimientoPedido = () => {
           />
 
           <div className="sd-tracking-map-legend">
-            <span>🏪 <b>Local Pendiente</b></span>
-            <span>✅ <b>Local Retirado</b></span>
-            <span>❌ <b>Local Rechazado</b></span>
-            <span>🏠 <b>Tu Dirección</b></span>
+            <span><span className="sd-legend-dot" style={{ backgroundColor: COLORES_MARCADOR.local }} /><b>Local Pendiente</b></span>
+            <span><span className="sd-legend-dot" style={{ backgroundColor: COLORES_MARCADOR.retirado }} /><b>Local Retirado</b></span>
+            <span><span className="sd-legend-dot" style={{ backgroundColor: COLORES_MARCADOR.rechazado }} /><b>Local Rechazado</b></span>
+            <span><span className="sd-legend-dot" style={{ backgroundColor: COLORES_MARCADOR.cliente }} /><b>Tu Dirección</b></span>
             {(orden.IDrepartidor || orden.repartidor_asignado || orden.repartidor) && (
-              <span>🚴 <b>Repartidor</b></span>
+              <span><span className="sd-legend-dot" style={{ backgroundColor: COLORES_MARCADOR.repartidor }} /><b>Repartidor</b></span>
             )}
           </div>
         </div>
@@ -406,7 +421,7 @@ export const SeguimientoPedido = () => {
         {/* Mensaje de Pedido Cancelado */}
         {Number(orden.IDestado) === 6 && (
           <div className="admin-banner admin-banner--error" style={{ display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>🚫 Pedido Cancelado</h3>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}><Icon name="ban" size={18} /> Pedido Cancelado</h3>
             <p style={{ margin: 0, fontSize: '0.875rem' }}>
               <strong>Motivo:</strong> {orden.motivo_cancelacion || 'El pedido fue cancelado.'}
             </p>
@@ -416,7 +431,7 @@ export const SeguimientoPedido = () => {
         {/* Repartidor Asignado */}
         {(orden.repartidor_asignado || orden.IDrepartidor) && (
           <div className="admin-banner admin-banner--info" style={{ display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'center' }}>
-            <strong style={{ fontSize: '0.95rem' }}>🚴 ¡Repartidor Asignado!</strong>
+            <strong style={{ fontSize: '0.95rem' }}><Icon name="bike" size={18} /> ¡Repartidor Asignado!</strong>
             <p style={{ margin: 0, fontSize: '0.875rem' }}>
               {orden.repartidor?.nombre
                 ? `${orden.repartidor.nombre} ${orden.repartidor.apellido || ''} se encargará de retirar y entregar tu pedido.`
@@ -428,7 +443,7 @@ export const SeguimientoPedido = () => {
         {/* Ubicación */}
         <div className="admin-subbox" style={{ backgroundColor: 'var(--sd-surface-muted)' }}>
           <h4 style={{ color: ' var(--sd-info)', fontSize: '0.9rem', fontWeight: 700, margin: '0 0 4px 0' }}>
-            📍 Ubicación de Entrega
+            <Icon name="pin" size={16} /> Ubicación de Entrega
           </h4>
           <p style={{ margin: 0, color: 'var(--sd-text-main)', fontWeight: '500', fontSize: '0.9rem' }}>
             {orden.direccion_entrega || 'Dirección no especificada'}
@@ -438,7 +453,7 @@ export const SeguimientoPedido = () => {
         {/* Productos */}
         <div className="admin-subbox" style={{ backgroundColor: 'var(--sd-surface)' }}>
           <h4 style={{ color: 'var(--sd-navy)', fontSize: '1rem', fontWeight: 700, margin: '0 ' }}>
-            📋 Estado Individual por Producto
+            <Icon name="clipboard" size={18} /> Estado Individual por Producto
           </h4>
           <div className="sd-tracking-products-list">
             {listaProductos.map((prod, idx) => {
@@ -496,13 +511,13 @@ export const SeguimientoPedido = () => {
 
                     {prod.local && (
                       <div className="admin-muted" style={{ fontSize: '0.75rem' }}>
-                        🏪 Local: {prod.local}
+                        <Icon name="store" size={13} /> Local: {prod.local}
                       </div>
                     )}
 
                     {esCancelado && motivoRechazoItem && (
                       <div className="admin-text-error" style={{ fontSize: '0.8125rem', fontWeight: '500', marginTop: '2px' }}>
-                        ⚠️ <strong>Motivo de rechazo/cancelación:</strong> {motivoRechazoItem}
+                        <Icon name="alert" size={14} /> <strong>Motivo de rechazo/cancelación:</strong> {motivoRechazoItem}
                       </div>
                     )}
                   </div>
@@ -527,14 +542,14 @@ export const SeguimientoPedido = () => {
 
         {!estanTodosMismoEstado && productosActivos.length > 0 && (
           <div className="admin-banner admin-banner--info" style={{ fontSize: '0.875rem' }}>
-            ℹ️ Los productos de tu pedido se encuentran en diferentes etapas de preparación/despacho. El estado general se actualizará a la siguiente fase cuando todos los locales/productos coincidan en el mismo estado.
+            <Icon name="info" size={18} /> Los productos de tu pedido se encuentran en diferentes etapas de preparación/despacho. El estado general se actualizará a la siguiente fase cuando todos los locales/productos coincidan en el mismo estado.
           </div>
         )}
 
         {/* Resumen */}
         <div className="sd-tracking-summary-box">
           <h4 style={{ color: 'var(--sd-navy)', fontSize: '1rem', fontWeight: 700, margin: 0 }}>
-            💳 Resumen del Pedido
+            <Icon name="creditCard" size={18} /> Resumen del Pedido
           </h4>
           <div
             style={{
@@ -584,20 +599,20 @@ export const SeguimientoPedido = () => {
 
         {/* Banner de Pagos */}
         {!esEfectivo && estadoPagoNormalizado === 'aprobado' && (
-          <div className="admin-banner admin-banner--success" style={{ textAlign: 'center', fontWeight: '700' }}>
-            🎉 ¡Pago aprobado con éxito! Tu pedido ha sido enviado al local para su preparación.
+          <div className="admin-banner admin-banner--success" style={{ textAlign: 'center', fontWeight: '700', justifyContent: 'center' }}>
+            <Icon name="checkCircle" size={18} /> ¡Pago aprobado con éxito! Tu pedido ha sido enviado al local para su preparación.
           </div>
         )}
 
         {esEfectivo && (
-          <div className="admin-banner admin-banner--info" style={{ textAlign: 'center', fontWeight: '700' }}>
-            💵 Pago en efectivo: Abonarás en el punto de entrega directamente al repartidor al recibir tu compra.
+          <div className="admin-banner admin-banner--info" style={{ textAlign: 'center', fontWeight: '700', justifyContent: 'center' }}>
+            <Icon name="banknote" size={18} /> Pago en efectivo: Abonarás en el punto de entrega directamente al repartidor al recibir tu compra.
           </div>
         )}
 
         {!esEfectivo && estadoPagoNormalizado === 'pendiente' && (
-          <div className="admin-banner admin-banner--warning" style={{ textAlign: 'center', fontWeight: '700' }}>
-            ⏳ Tu pago está en proceso de revisión por parte de la pasarela. Te avisaremos apenas sea acreditado.
+          <div className="admin-banner admin-banner--warning" style={{ textAlign: 'center', fontWeight: '700', justifyContent: 'center' }}>
+            <Icon name="clock" size={18} /> Tu pago está en proceso de revisión por parte de la pasarela. Te avisaremos apenas sea acreditado.
           </div>
         )}
 
@@ -605,7 +620,7 @@ export const SeguimientoPedido = () => {
         {!esEfectivo && estadoPagoNormalizado === 'pendiente' && (
           <div className="admin-subbox" style={{ backgroundColor: 'var(--sd-surface)', border: '1px dashed var(--sd-success)', textAlign: 'center' }}>
             <p style={{ margin: '0 0 8px 0', fontWeight: '700', color: 'var(--sd-success)', fontSize: '0.9rem' }}>
-              🧪 Modo Demo Activo (Pasarela Online):
+              <Icon name="flask" size={16} /> Modo Demo Activo (Pasarela Online):
             </p>
             <button
               disabled={isSimulating}
@@ -614,10 +629,10 @@ export const SeguimientoPedido = () => {
                 setMensajeBanner('');
                 try {
                   await api.post(`/orders/${ordenId}/simular-pago`);
-                  setMensajeBanner('✓ ¡Pago simulado correctamente como aprobado!');
+                  setMensajeBanner('¡Pago simulado correctamente como aprobado!');
                   await cargarPedido();
                 } catch (error) {
-                  setMensajeBanner(error.response?.data?.error || '⚠️ Error al simular el pago');
+                  setMensajeBanner(error.response?.data?.error || 'Error al simular el pago');
                 } finally {
                   setIsSimulating(false);
                 }
@@ -625,14 +640,18 @@ export const SeguimientoPedido = () => {
               className="admin-btn admin-btn--success"
               style={{ width: '100%', minHeight: '40px', fontWeight: '700' }}
             >
-              {isSimulating ? '⏳ Procesando pago...' : '✅ Simular Pago Exitoso (Mercado Pago)'}
+              {isSimulating ? (
+                <><span className="sd-spinner sd-spinner--inline" aria-hidden="true" /> Procesando pago...</>
+              ) : (
+                <><Icon name="checkCircle" size={18} /> Simular Pago Exitoso (Mercado Pago)</>
+              )}
             </button>
           </div>
         )}
 
         {!esEfectivo && estadoPagoNormalizado === 'rechazado' && (
-          <div className="admin-banner admin-banner--error" style={{ textAlign: 'center', fontWeight: '700' }}>
-            ⚠️ La transacción del pago ha fallado o fue rechazada. Por favor, intenta realizar la compra con otro medio de pago.
+          <div className="admin-banner admin-banner--error" style={{ textAlign: 'center', fontWeight: '700', justifyContent: 'center' }}>
+            <Icon name="alert" size={18} /> La transacción del pago ha fallado o fue rechazada. Por favor, intenta realizar la compra con otro medio de pago.
           </div>
         )}
 

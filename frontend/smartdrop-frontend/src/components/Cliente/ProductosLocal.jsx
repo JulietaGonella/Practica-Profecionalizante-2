@@ -2,6 +2,7 @@
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { estaLocalAbierto } from '../../utils/horarios';
+import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importación de los estilos unificados
 
 const API_URL = 'http://localhost:3000';
@@ -10,11 +11,11 @@ export const ProductosLocal = ({ locales, productos }) => {
   const { localId } = useParams();
   const navigate = useNavigate();
 
-  // 🔍 Estados para búsqueda por texto y categoría comercial
+  // Estados para búsqueda por texto y categoría comercial
   const [busqueda, setBusqueda] = useState('');
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('todas');
 
-  // ⏳ Banderas de validación de carga
+  // Banderas de validación de carga
   const cargandoLocales = !locales;
   const cargandoProductos = !productos;
 
@@ -32,7 +33,7 @@ export const ProductosLocal = ({ locales, productos }) => {
     p.categoria_comercial ||
     'Sin Categoría';
 
-  // 1️⃣ Filtrar productos pertenecientes a este local
+  // 1⃣ Filtrar productos pertenecientes a este local
   const productosDelLocal = useMemo(() => {
     if (!productos) return [];
 
@@ -46,7 +47,7 @@ export const ProductosLocal = ({ locales, productos }) => {
     });
   }, [productos, localId]);
 
-  // 2️⃣ Categorías comerciales únicas
+  // 2⃣ Categorías comerciales únicas
   const categoriasComerciales = useMemo(() => {
     const listaCategorias = productosDelLocal
       .map((p) => getCategoriaComercial(p))
@@ -58,7 +59,7 @@ export const ProductosLocal = ({ locales, productos }) => {
     ];
   }, [productosDelLocal]);
 
-  // 3️⃣ Filtrar productos por búsqueda por texto y filtro desplegable
+  // 3⃣ Filtrar productos por búsqueda por texto y filtro desplegable
   const productosFiltrados = useMemo(() => {
     return productosDelLocal.filter((producto) => {
       const coincideNombre = producto.nombre
@@ -81,7 +82,7 @@ export const ProductosLocal = ({ locales, productos }) => {
     categoriaSeleccionada
   ]);
 
-  // 4️⃣ Agrupar productos filtrados por categoría comercial
+  // 4⃣ Agrupar productos filtrados por categoría comercial
   const productosAgrupados = useMemo(() => {
     const grupos = {};
 
@@ -96,7 +97,7 @@ export const ProductosLocal = ({ locales, productos }) => {
     return grupos;
   }, [productosFiltrados]);
 
-  // ⏳ Cargando
+  // Cargando
   if (cargandoLocales || cargandoProductos) {
     return (
       <div className="sd-state">
@@ -106,7 +107,7 @@ export const ProductosLocal = ({ locales, productos }) => {
     );
   }
 
-  // ❌ Local inexistente
+  // Local inexistente
   if (!local) {
     return (
       <div className="sd-state sd-state--error">
@@ -122,26 +123,28 @@ export const ProductosLocal = ({ locales, productos }) => {
         <div className="sd-local-banner__head">
           <h2 className="sd-local-banner__title">{local.nombre}</h2>
           <span className={estaAbiertoPorHorario ? 'admin-badge admin-badge--success' : 'admin-badge admin-badge--error'}>
-            {estaAbiertoPorHorario ? '🟢 Abierto' : '🔴 Cerrado fuera de horario'}
+            <Icon name="dot" size={10} filled />
+            {estaAbiertoPorHorario ? 'Abierto' : 'Cerrado fuera de horario'}
           </span>
         </div>
 
         <p className="sd-local-banner__address">
-          📍 {local.direccion}
+          <Icon name="pin" size={16} />
+          <span>{local.direccion}</span>
         </p>
 
         {!estaAbiertoPorHorario && (
           <p className="admin-text-error" style={{ fontSize: '0.8125rem', fontWeight: 'bold' }}>
-            ⚠️ El local se encuentra fuera de su horario de atención.
+            <Icon name="alert" size={15} /> El local se encuentra fuera de su horario de atención.
             Puedes explorar la carta, pero los botones de compra se encuentran inactivos.
           </p>
         )}
       </div>
 
-      {/* 🔎 Búsqueda y Categorías */}
+      {/* Búsqueda y Categorías */}
       <div className="sd-filters-bar">
         <div className="sd-search-input-wrapper">
-          <span className="admin-icon">🔍</span>
+          <span className="admin-icon"><Icon name="search" size={18} /></span>
           <input
             type="text"
             placeholder="Buscar productos (Ej: Hamburguesa, Pizza)..."
@@ -159,7 +162,7 @@ export const ProductosLocal = ({ locales, productos }) => {
           >
             {categoriasComerciales.map((cat) => (
               <option key={cat} value={cat}>
-                {cat === 'todas' ? '🏷️ Todas las Categorías' : cat}
+                {cat === 'todas' ? 'Todas las Categorías' : cat}
               </option>
             ))}
           </select>
@@ -169,14 +172,14 @@ export const ProductosLocal = ({ locales, productos }) => {
       {/* Listado de Productos Agrupados por Categoría */}
       {Object.keys(productosAgrupados).length === 0 ? (
         <div className="sd-state">
-          <p className="admin-muted">🚫 No se encontraron productos que coincidan con los filtros aplicados.</p>
+          <p className="admin-muted sd-icon-text"><Icon name="ban" size={18} /> No se encontraron productos que coincidan con los filtros aplicados.</p>
         </div>
       ) : (
         Object.entries(productosAgrupados).map(([categoria, prods]) => (
           <div key={categoria} className="sd-category-section">
             {/* Encabezado de la Categoría Comercial */}
             <h3 className="sd-category-title">
-              🏷️ {categoria}
+              <Icon name="tag" size={18} /> {categoria}
               <span className="sd-category-count">
                 ({prods.length} {prods.length === 1 ? 'producto' : 'productos'})
               </span>
@@ -195,7 +198,7 @@ export const ProductosLocal = ({ locales, productos }) => {
                     className={`sd-product-card ${!estaAbiertoPorHorario ? 'sd-product-card--closed' : ''}`}
                   >
                     <div>
-                      {/* 🖼️ Imagen del producto / Placeholder cuando no hay foto */}
+                      {/* Imagen del producto / Placeholder cuando no hay foto */}
                       <div className="sd-product-card__img-container">
                         {imagenCompleta ? (
                           <img
@@ -228,7 +231,11 @@ export const ProductosLocal = ({ locales, productos }) => {
                       className={`admin-btn admin-btn--sm admin-btn--block ${estaAbiertoPorHorario ? 'admin-btn--primary' : ''}`}
                       style={{ marginTop: '8px' }}
                     >
-                      {estaAbiertoPorHorario ? '👁️ Ver detalles' : '🚫 No disponible (Cerrado)'}
+                      {estaAbiertoPorHorario ? (
+                        <><Icon name="eye" size={15} /> Ver detalles</>
+                      ) : (
+                        <><Icon name="ban" size={15} /> No disponible (Cerrado)</>
+                      )}
                     </button>
                   </div>
                 );

@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getProductoById } from '../../api/catalogService';
 import { useCart } from '../../context/CartContext';
 import { estaLocalAbierto } from '../../utils/horarios';
+import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importamos los estilos unificados
 
 const API_URL = 'http://localhost:3000';
@@ -50,7 +51,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
     return (
       <div className="sd-container">
         <div className="sd-state sd-state--error">
-          <span>⚠️ Producto no encontrado.</span>
+          <span className="sd-icon-text"><Icon name="alert" size={18} /> Producto no encontrado.</span>
         </div>
       </div>
     );
@@ -68,7 +69,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
       const cantidadActual = grupoActual[opcionId] || 0;
 
       if (delta > 0 && totalSeleccionado >= maxGrupo) {
-        setErrorBanner(`⚠️ Ya alcanzaste el límite máximo de ${maxGrupo} selecciones para este grupo.`);
+        setErrorBanner(`Ya alcanzaste el límite máximo de ${maxGrupo} selecciones para este grupo.`);
         return prev;
       }
 
@@ -101,7 +102,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
           delete nuevoGrupo[opcionId];
         } else {
           if (totalSeleccionados >= maxSeleccion) {
-            setErrorBanner(`⚠️ Ya alcanzaste el límite máximo de ${maxSeleccion} opciones para este grupo.`);
+            setErrorBanner(`Ya alcanzaste el límite máximo de ${maxSeleccion} opciones para este grupo.`);
             return prev;
           }
           nuevoGrupo[opcionId] = 1;
@@ -149,7 +150,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
     if (!producto) return;
 
     if (!estaAbierto) {
-      setErrorBanner('🔴 Local cerrado. Puedes explorar el menú, pero no es posible realizar pedidos.');
+      setErrorBanner('Local cerrado. Puedes explorar el menú, pero no es posible realizar pedidos.');
       return;
     }
 
@@ -158,7 +159,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
       const totalUnidades = Object.values(seleccionados).reduce((sum, cant) => sum + cant, 0);
 
       if (grupo.obligatorio && totalUnidades < (grupo.min_seleccion || 1)) {
-        setErrorBanner(`⚠️ Debes seleccionar al menos ${grupo.min_seleccion || 1} opción(es) en "${grupo.nombre}".`);
+        setErrorBanner(`Debes seleccionar al menos ${grupo.min_seleccion || 1} opción(es) en "${grupo.nombre}".`);
         return;
       }
     }
@@ -187,9 +188,9 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
 
         {errorBanner && (
           <div className="admin-banner admin-banner--error" role="alert">
-            <span>⚠️</span>
+            <Icon name="alert" size={18} />
             <span style={{ flex: 1 }}>{errorBanner}</span>
-            <button onClick={() => setErrorBanner('')} className="admin-btn admin-btn--ghost admin-btn--sm">✕</button>
+            <button onClick={() => setErrorBanner('')} className="admin-btn admin-btn--ghost admin-btn--sm" aria-label="Cerrar aviso"><Icon name="x" size={14} /></button>
           </div>
         )}
 
@@ -215,18 +216,18 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
 
         {!estaAbierto && (
           <div className="admin-banner admin-banner--error" role="alert">
-            <span>🔴</span>
+            <Icon name="ban" size={18} />
             <span>Local cerrado. Puedes explorar el menú, pero no es posible realizar pedidos.</span>
           </div>
         )}
 
         <p className="sd-product-detail__meta">
-          ⏱️ Tiempo estimado de preparación: {producto.tiempo_preparacion_min || 15} minutos
+          <Icon name="clock" size={15} /> Tiempo estimado de preparación: {producto.tiempo_preparacion_min || 15} minutos
         </p>
 
         {producto.ingredientes && producto.ingredientes.length > 0 && (
           <div className="sd-product-section">
-            <h4>🥗 Ingredientes:</h4>
+            <h4 className="sd-icon-text"><Icon name="leaf" size={18} /> Ingredientes:</h4>
             <ul style={{ margin: 0, paddingLeft: '1.2rem', color: 'var(--sd-text-main)', fontSize: '0.875rem' }}>
               {producto.ingredientes.map((ing, index) => (
                 <li key={index}>
@@ -325,8 +326,8 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
           className="admin-btn admin-btn--primary admin-btn--block"
         >
           {estaAbierto
-            ? `🛒 Añadir al carrito ($${precioUnitarioTotal.toFixed(2)})`
-            : '🔴 Local cerrado - No es posible realizar pedidos'}
+            ? <><Icon name="cart" size={18} /> Añadir al carrito (${precioUnitarioTotal.toFixed(2)})</>
+            : <><Icon name="ban" size={18} /> Local cerrado - No es posible realizar pedidos</>}
         </button>
 
       </div>

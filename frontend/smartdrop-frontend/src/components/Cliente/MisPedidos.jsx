@@ -6,6 +6,7 @@ import { getLocalById } from '../../api/localService';
 import { useCart } from '../../context/CartContext';
 import { ESTADOS_ORDEN } from '../../utils/estados';
 import { estaLocalAbierto } from '../../utils/horarios';
+import { Icon, sinEmoji } from './icon';
 import './CSS/Cliente.css'; // 👈 Importación de los estilos unificados
 
 export const MisPedidos = () => {
@@ -88,7 +89,7 @@ export const MisPedidos = () => {
           : `Los siguientes locales están cerrados:\n- ${localesCerrados.join('\n- ')}`;
 
         setModalAviso({
-          titulo: '⚠️ No se puede reordenar',
+          titulo: 'No se puede reordenar',
           mensaje: textoDetalle
         });
         setReorderingId(null);
@@ -101,7 +102,7 @@ export const MisPedidos = () => {
 
       if (productosDisponibles.length === 0) {
         setModalAviso({
-          titulo: '⚠️ No se puede reordenar',
+          titulo: 'No se puede reordenar',
           mensaje: 'Todos los productos de este pedido fueron cancelados.'
         });
         setReorderingId(null);
@@ -113,7 +114,7 @@ export const MisPedidos = () => {
     } catch (err) {
       console.error('Error al intentar reordenar pedido:', err);
       setModalAviso({
-        titulo: '⚠️ Error de sistema',
+        titulo: 'Error de sistema',
         mensaje: 'Ocurrió un error al verificar la disponibilidad de los locales.'
       });
     } finally {
@@ -124,7 +125,7 @@ export const MisPedidos = () => {
   const handleConfirmarCancelar = async () => {
     if (!motivoCancelacion.trim()) {
       setModalAviso({
-        titulo: '⚠️ Motivo requerido',
+        titulo: 'Motivo requerido',
         mensaje: 'Debes ingresar un motivo para cancelar el pedido.'
       });
       return;
@@ -138,13 +139,13 @@ export const MisPedidos = () => {
       setCancellingOrder(null);
       setMotivoCancelacion('');
       setModalAviso({
-        titulo: '✓ Pedido Cancelado',
+        titulo: 'Pedido Cancelado',
         mensaje: 'El pedido fue cancelado exitosamente.'
       });
       cargarPedidos();
     } catch (err) {
       setModalAviso({
-        titulo: '⚠️ Error al cancelar',
+        titulo: 'Error al cancelar',
         mensaje: err.response?.data?.error || 'Ocurrió un error al intentar cancelar el pedido.'
       });
     } finally {
@@ -164,11 +165,11 @@ export const MisPedidos = () => {
 
     try {
       await calificarPedido(modalOrden.IDorden, puntaje);
-      setMensajeBanner('⭐ ¡Gracias por calificar tu pedido!');
+      setMensajeBanner('¡Gracias por calificar tu pedido!');
       setModalOrden(null);
       cargarPedidos();
     } catch (err) {
-      setMensajeBanner(err.response?.data?.error || '⚠️ Error al guardar la calificación.');
+      setMensajeBanner(err.response?.data?.error || 'Error al guardar la calificación.');
     } finally {
       setSubmittingRating(false);
     }
@@ -186,7 +187,7 @@ export const MisPedidos = () => {
   if (error) {
     return (
       <div className="sd-state sd-state--error">
-        <p>⚠️ {error}</p>
+        <p className="sd-icon-text"><Icon name="alert" size={18} /> {error}</p>
       </div>
     );
   }
@@ -194,13 +195,13 @@ export const MisPedidos = () => {
   return (
     <div className="sd-orders-container">
       <div className="admin-page-head" style={{ marginBottom: 0 }}>
-        <h2 className="admin-section-title" style={{ margin: 0 }}>📦 Mis Pedidos</h2>
+        <h2 className="admin-section-title" style={{ margin: 0 }}><Icon name="package" size={24} /> Mis Pedidos</h2>
       </div>
 
       {mensajeBanner && (
         <div className="admin-banner admin-banner--success" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>{mensajeBanner}</span>
-          <button onClick={() => setMensajeBanner('')} className="admin-btn admin-btn--ghost admin-btn--sm">✕</button>
+          <span>{sinEmoji(mensajeBanner)}</span>
+          <button onClick={() => setMensajeBanner('')} className="admin-btn admin-btn--ghost admin-btn--sm" aria-label="Cerrar aviso"><Icon name="x" size={14} /></button>
         </div>
       )}
 
@@ -229,7 +230,7 @@ export const MisPedidos = () => {
                       !esCancelado &&
                       estadoId !== ESTADOS_ORDEN.REPARTIDOR_ASIGNADO && (
                         <span className="admin-badge admin-badge--info">
-                          🚴 Repartidor Asignado
+                          <Icon name="bike" size={14} /> Repartidor Asignado
                         </span>
                       )}
                     <span className={badgeClass}>
@@ -257,7 +258,12 @@ export const MisPedidos = () => {
                   )}
                   {orden.puntaje_cliente && (
                     <p style={{ color: 'var(--sd-warning)' }}>
-                      <strong>Tu calificación:</strong> {'★'.repeat(orden.puntaje_cliente)}{'☆'.repeat(5 - orden.puntaje_cliente)} ({orden.puntaje_cliente}/5)
+                      <strong>Tu calificación:</strong> <span className="sd-icon-text" style={{ gap: '2px' }}>
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Icon key={n} name="star" size={14} filled={n <= orden.puntaje_cliente} />
+                        ))}
+                      </span>{' '}
+                      ({orden.puntaje_cliente}/5)
                     </p>
                   )}
                 </div>
@@ -280,14 +286,14 @@ export const MisPedidos = () => {
 
                             {isItemRechazado && (
                               <span className="admin-badge admin-badge--error">
-                                ❌ {prod.estado_item || 'Rechazado'}
+                                <Icon name="xCircle" size={13} /> {prod.estado_item || 'Rechazado'}
                               </span>
                             )}
                           </div>
 
                           {isItemRechazado && prod.motivo_rechazo && (
                             <p className="admin-text-error" style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 'bold' }}>
-                              ⚠️ Motivo de rechazo del local: {prod.motivo_rechazo}
+                              <Icon name="alert" size={14} /> Motivo de rechazo del local: {prod.motivo_rechazo}
                             </p>
                           )}
 
@@ -327,7 +333,11 @@ export const MisPedidos = () => {
                       disabled={reorderingId === orden.IDorden}
                       className="admin-btn admin-btn--info-soft admin-btn--sm"
                     >
-                      {reorderingId === orden.IDorden ? '⌛ Verificando...' : '🔄 Pedir de nuevo'}
+                      {reorderingId === orden.IDorden ? (
+                        <><span className="sd-spinner sd-spinner--inline" aria-hidden="true" /> Verificando...</>
+                      ) : (
+                        <><Icon name="refresh" size={15} /> Pedir de nuevo</>
+                      )}
                     </button>
                   )}
 
@@ -336,7 +346,7 @@ export const MisPedidos = () => {
                       onClick={() => navigate(`/cliente/seguimiento/${orden.IDorden}`)}
                       className="admin-btn admin-btn--primary admin-btn--sm"
                     >
-                      📍 Ver Seguimiento
+                      <Icon name="pin" size={15} /> Ver Seguimiento
                     </button>
                   )}
 
@@ -345,7 +355,7 @@ export const MisPedidos = () => {
                       onClick={() => setCancellingOrder(orden)}
                       className="admin-btn admin-btn--danger-soft admin-btn--sm"
                     >
-                      ❌ Cancelar Pedido
+                      <Icon name="x" size={15} /> Cancelar Pedido
                     </button>
                   )}
 
@@ -354,7 +364,11 @@ export const MisPedidos = () => {
                       onClick={() => handleAbrirCalificacion(orden)}
                       className={`admin-btn admin-btn--sm ${orden.puntaje_cliente ? 'admin-btn--outline' : 'admin-btn--success'}`}
                     >
-                      {orden.puntaje_cliente ? '✏️ Cambiar Calificación' : '⭐ Calificar Pedido'}
+                      {orden.puntaje_cliente ? (
+                        <><Icon name="pencil" size={15} /> Cambiar Calificación</>
+                      ) : (
+                        <><Icon name="star" size={15} filled /> Calificar Pedido</>
+                      )}
                     </button>
                   )}
                 </div>
@@ -368,7 +382,7 @@ export const MisPedidos = () => {
       {modalAviso && (
         <div className="admin-modal-aviso-overlay">
           <div className="admin-modal-aviso-box">
-            <div className="admin-modal-aviso-icon admin-modal-aviso-icon--warning">⚠️</div>
+            <div className="admin-modal-aviso-icon admin-modal-aviso-icon--warning"><Icon name="alert" size={26} /></div>
             <h3>{modalAviso.titulo}</h3>
             <p>{modalAviso.mensaje}</p>
             <div className="admin-modal-aviso-actions">
@@ -418,7 +432,9 @@ export const MisPedidos = () => {
                 disabled={submittingCancel}
                 className="admin-btn admin-btn--danger"
               >
-                {submittingCancel ? '⌛ Cancelando...' : 'Confirmar Cancelación'}
+                {submittingCancel ? (
+                  <><span className="sd-spinner sd-spinner--inline" aria-hidden="true" /> Cancelando...</>
+                ) : 'Confirmar Cancelación'}
               </button>
             </div>
           </div>
@@ -440,9 +456,7 @@ export const MisPedidos = () => {
                   key={star}
                   onClick={() => setPuntaje(star)}
                   style={{ color: star <= puntaje ? 'var(--sd-warning)' : '#ccc', padding: '0 0.2rem' }}
-                >
-                  ★
-                </span>
+                ><Icon name="star" size={32} filled /></span>
               ))}
             </div>
 

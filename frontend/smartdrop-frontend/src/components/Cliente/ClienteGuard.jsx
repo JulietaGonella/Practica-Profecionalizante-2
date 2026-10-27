@@ -1,8 +1,8 @@
-
 import { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { getMisDirecciones } from '../../api/clientesService';
 import { calcularDistanciaKm } from '../../utils/geo';
+import { Icon } from './icon';
 import './CSS/Cliente.css';
 
 const RANGO_MAXIMO_KM = 0.2; // 200 metros
@@ -277,7 +277,7 @@ export const ClienteGuard = () => {
               className="sd-addresses-brand__mark"
               aria-hidden="true"
             >
-              <icon name="map-pin" size="xl" />
+              <Icon name="pin" size={24} />
             </span>
             SmartDrop
           </div>

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { getMiPerfil, updateMiPerfil } from '../../api/clientesService';
 import { MisDireccionesManager } from './MisDirecciones';
 import { CambiarPasswordModal } from '../CambiarPasswordModal';
+import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importamos los estilos unificados
 
 export const MiPerfil = () => {
@@ -66,7 +67,7 @@ export const MiPerfil = () => {
 
   const handleGetLocation = () => {
     if (!navigator.geolocation) {
-      setMensaje({ tipo: 'error', texto: '⚠️ La geolocalización no es soportada por tu navegador.' });
+      setMensaje({ tipo: 'error', texto: 'La geolocalización no es soportada por tu navegador.' });
       return;
     }
 
@@ -80,10 +81,10 @@ export const MiPerfil = () => {
           longitud: position.coords.longitude
         }));
         setLoadingGps(false);
-        setMensaje({ tipo: 'exito', texto: '✓ Ubicación GPS obtenida correctamente.' });
+        setMensaje({ tipo: 'exito', texto: 'Ubicación GPS obtenida correctamente.' });
       },
       (err) => {
-        setMensaje({ tipo: 'error', texto: '⚠️ No se pudo obtener la ubicación GPS. Verifica los permisos de tu navegador.' });
+        setMensaje({ tipo: 'error', texto: 'No se pudo obtener la ubicación GPS. Verifica los permisos de tu navegador.' });
         setLoadingGps(false);
       }
     );
@@ -151,7 +152,7 @@ export const MiPerfil = () => {
             onClick={() => setSeccion('perfil')}
             className={`sd-profile-tab ${seccion === 'perfil' ? 'active' : ''}`}
           >
-            👤 Datos de Perfil
+            <Icon name="user" size={16} /> Datos de Perfil
           </button>
 
           <button
@@ -159,7 +160,7 @@ export const MiPerfil = () => {
             onClick={() => setSeccion('direcciones')}
             className={`sd-profile-tab ${seccion === 'direcciones' ? 'active' : ''}`}
           >
-            📍 Mis Ubicaciones Guardadas
+            <Icon name="pin" size={16} /> Mis Ubicaciones Guardadas
           </button>
         </div>
 
@@ -168,7 +169,7 @@ export const MiPerfil = () => {
         ) : (
           <>
             <div className="sd-profile-head">
-              <h2>👤 Mi Cuenta / Perfil</h2>
+              <h2 className="sd-icon-text"><Icon name="user" size={22} /> Mi Cuenta / Perfil</h2>
 
               <div className="sd-profile-actions">
                 <button
@@ -176,7 +177,7 @@ export const MiPerfil = () => {
                   onClick={() => setMostrarCambioPass(!mostrarCambioPass)}
                   className="admin-btn admin-btn--outline admin-btn--sm"
                 >
-                  🔐 {mostrarCambioPass ? 'Ocultar Cambio Clave' : 'Cambiar Contraseña'}
+                  <Icon name="lock" size={15} /> {mostrarCambioPass ? 'Ocultar Cambio Clave' : 'Cambiar Contraseña'}
                 </button>
 
                 {!editando && (
@@ -188,7 +189,7 @@ export const MiPerfil = () => {
                     }}
                     className="admin-btn admin-btn--primary admin-btn--sm"
                   >
-                    ✏️ Editar Perfil
+                    <Icon name="pencil" size={15} /> Editar Perfil
                   </button>
                 )}
               </div>
@@ -207,7 +208,7 @@ export const MiPerfil = () => {
                 }`}
                 role="alert"
               >
-                <span>{mensaje.tipo === 'error' ? '⚠️' : '✓'}</span>
+                <Icon name={mensaje.tipo === 'error' ? 'alert' : 'checkCircle'} size={18} />
                 <span>{mensaje.texto}</span>
               </div>
             )}
@@ -333,9 +334,13 @@ export const MiPerfil = () => {
               {(editando || form.latitud) && (
                 <div className="sd-gps-box">
                   <div className="sd-gps-info">
-                    <strong>📍 Geolocalización GPS</strong>
+                    <strong className="sd-icon-text"><Icon name="pin" size={16} /> Geolocalización GPS</strong>
                     <small style={{ color: form.latitud ? 'var(--sd-success)' : 'var(--sd-text-secondary)' }}>
-                      {form.latitud ? '✓ Ubicación sincronizada correctamente' : '⚠️ Sin coordenadas GPS registradas'}
+                      {form.latitud ? (
+                        <><Icon name="check" size={13} /> Ubicación sincronizada correctamente</>
+                      ) : (
+                        <><Icon name="alert" size={13} /> Sin coordenadas GPS registradas</>
+                      )}
                     </small>
                   </div>
 
@@ -346,7 +351,9 @@ export const MiPerfil = () => {
                       disabled={loadingGps}
                       className="admin-btn admin-btn--outline admin-btn--sm"
                     >
-                      {loadingGps ? 'Obteniendo...' : '🎯 Actualizar GPS'}
+                      {loadingGps ? 'Obteniendo...' : (
+                        <><Icon name="crosshair" size={15} /> Actualizar GPS</>
+                      )}
                     </button>
                   )}
                 </div>
@@ -354,7 +361,7 @@ export const MiPerfil = () => {
 
               {!form.direccion && !editando && (
                 <div className="admin-inline-note admin-inline-note--error">
-                  ⚠️ No tienes una dirección principal configurada. Haz clic en <strong>"✏️ Editar Perfil"</strong> para agregar una o búscala en la pestaña <em>Mis Ubicaciones Guardadas</em>.
+                  <Icon name="alert" size={16} /> No tienes una dirección principal configurada. Haz clic en <strong>"Editar Perfil"</strong> para agregar una o búscala en la pestaña <em>Mis Ubicaciones Guardadas</em>.
                 </div>
               )}
 
@@ -366,7 +373,7 @@ export const MiPerfil = () => {
                     disabled={isSubmitting}
                     className="admin-btn admin-btn--outline admin-btn--block"
                   >
-                    ❌ Cancelar
+                    <Icon name="x" size={16} /> Cancelar
                   </button>
 
                   <button
@@ -374,7 +381,9 @@ export const MiPerfil = () => {
                     disabled={isSubmitting}
                     className="admin-btn admin-btn--success admin-btn--block"
                   >
-                    {isSubmitting ? 'Guardando...' : '💾 Guardar Cambios'}
+                    {isSubmitting ? 'Guardando...' : (
+                      <><Icon name="save" size={16} /> Guardar Cambios</>
+                    )}
                   </button>
                 </div>
               )}

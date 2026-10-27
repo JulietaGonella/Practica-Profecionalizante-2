@@ -2,12 +2,13 @@
 import { Outlet } from 'react-router-dom';
 import { NavbarCliente } from './NavbarCliente';
 import { CartFloatingButton } from './CartFloatingButton';
+import './CSS/Cliente.css';
 
 export const ClienteLayout = () => {
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f8f9fa' }}>
+    <div className="sd-client-layout">
       <NavbarCliente />
-      <main style={{ paddingBottom: '3rem' }}>
+      <main className="sd-client-layout__main">
         <Outlet />
       </main>
       <CartFloatingButton />

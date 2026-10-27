@@ -2,6 +2,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { LogoutButton } from '../LogoutButton';
 import { NotificationMenu } from '../Common/NotificationMenu';
+import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importación de los estilos unificados
 
 export const NavbarCliente = () => {
@@ -22,7 +23,7 @@ export const NavbarCliente = () => {
           onClick={() => navigate('/cliente/inicio')}
           className="sd-navbar__logo"
         >
-          🛒 SmartDrop
+          <Icon name="cart" size={22} /> SmartDrop
         </h2>
 
         <nav className="sd-navbar__links">
@@ -30,31 +31,31 @@ export const NavbarCliente = () => {
             className={`sd-navbar__link ${esActivo('/cliente/inicio') ? 'active' : ''}`} 
             onClick={() => navigate('/cliente/inicio')}
           >
-            🏠 Inicio
+            <Icon name="home" size={16} /> Inicio
           </button>
           <button 
             className={`sd-navbar__link ${esActivo('/cliente/locales') ? 'active' : ''}`} 
             onClick={() => navigate('/cliente/locales')}
           >
-            🏪 Locales
+            <Icon name="store" size={16} /> Locales
           </button>
           <button 
             className={`sd-navbar__link ${esActivo('/cliente/pedidos') ? 'active' : ''}`} 
             onClick={() => navigate('/cliente/pedidos')}
           >
-            📦 Mis Pedidos
+            <Icon name="package" size={16} /> Mis Pedidos
           </button>
           <button 
             className={`sd-navbar__link ${esActivo('/cliente/perfil') ? 'active' : ''}`} 
             onClick={() => navigate('/cliente/perfil')}
           >
-            👤 Mi Perfil
+            <Icon name="user" size={16} /> Mi Perfil
           </button>
           <button 
             className={`sd-navbar__link ${esActivo('/cliente/tablero') ? 'active' : ''}`} 
             onClick={() => navigate('/cliente/tablero')}
           >
-            📊 Mi Tablero
+            <Icon name="barChart" size={16} /> Mi Tablero
           </button>
         </nav>
       </div>
