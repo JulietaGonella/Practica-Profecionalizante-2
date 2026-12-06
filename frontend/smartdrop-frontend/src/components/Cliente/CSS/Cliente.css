@@ -1031,6 +1031,15 @@ Administrador.css se haya cargado primero.
   object-fit: cover;
 }
 
+.sd-product-detail__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(200px, 32vw, 320px);
+  color: var(--sd-client-text-muted);
+  font-size: .9rem;
+}
+
 .sd-product-detail__header h2 {
   margin: 0 0 9px;
   color: var(--sd-client-navy);
@@ -1634,6 +1643,39 @@ Administrador.css se haya cargado primero.
   color: var(--sd-client-navy);
   font-size: 1.05rem;
   font-weight: 800;
+}
+
+.sd-client-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--sd-client-text-muted);
+  font-size: .8125rem;
+}
+
+.sd-client-pagination label,
+.sd-client-pagination__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-client-pagination select {
+  width: auto;
+  min-height: 36px;
+  padding: 4px 28px 4px 10px;
+  border: 1px solid var(--sd-client-border);
+  border-radius: var(--sd-client-radius-control);
+  background: #fff;
+  color: var(--sd-client-text);
+  font: inherit;
+}
+
+.sd-client-pagination__nav .admin-btn {
+  min-width: 36px;
+  padding-inline: 8px;
 }
 
 /* ==========================================================================

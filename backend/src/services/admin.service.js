@@ -581,10 +581,12 @@ export const getAlertasDocumentacionVencidaService = async () => {
     JOIN repartidores r ON v.IDrepartidor = r.id
     JOIN usuarios u ON r.IDusuario = u.id
     JOIN tipos_vehiculo tv ON v.IDtipo_vehiculo = tv.id
-    WHERE 
-      (v.fecha_vencimiento_licencia IS NOT NULL AND v.fecha_vencimiento_licencia <= CURDATE())
-      OR (v.fecha_vencimiento_seguro IS NOT NULL AND v.fecha_vencimiento_seguro <= CURDATE())
-      OR (v.fecha_vencimiento_cedula IS NOT NULL AND v.fecha_vencimiento_cedula <= CURDATE());
+    WHERE v.estado IN ('APROBADO', 'PENDIENTE_DOCUMENTACION')
+      AND (
+        (v.fecha_vencimiento_licencia IS NOT NULL AND v.fecha_vencimiento_licencia <= CURDATE())
+        OR (v.fecha_vencimiento_seguro IS NOT NULL AND v.fecha_vencimiento_seguro <= CURDATE())
+        OR (v.fecha_vencimiento_cedula IS NOT NULL AND v.fecha_vencimiento_cedula <= CURDATE())
+      );
   `;
 
   const [rows] = await pool.query(query);

@@ -19,6 +19,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
   const [loading, setLoading] = useState(true);
   const [comentario, setComentario] = useState('');
   const [errorBanner, setErrorBanner] = useState('');
+  const [imagenError, setImagenError] = useState(false);
 
   const [opcionesSeleccionadas, setOpcionesSeleccionadas] = useState({});
 
@@ -27,6 +28,7 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
       try {
         const data = await getProductoById(productoId);
         setProducto(data);
+        setImagenError(false);
       } catch (err) {
         console.error('Error al obtener el producto:', err);
       } finally {
@@ -194,15 +196,18 @@ export const DetalleProducto = ({ onAgregarAlCarrito: propsAgregar }) => {
           </div>
         )}
 
-        {imagenCompleta && (
-          <div className="sd-product-detail__img-container">
+        <div className="sd-product-detail__img-container">
+          {imagenCompleta && !imagenError ? (
             <img
               src={imagenCompleta}
               alt={producto.nombre}
               className="sd-product-detail__img"
+              onError={() => setImagenError(true)}
             />
-          </div>
-        )}
+          ) : (
+            <div className="sd-product-detail__fallback">Imagen no disponible</div>
+          )}
+        </div>
 
         <div className="sd-product-detail__header">
           <h2>{producto.nombre}</h2>

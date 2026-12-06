@@ -17,6 +17,8 @@ export const TableroCliente = () => {
   const [loading, setLoading] = useState(true);
   const [fechaInicio, setFechaInicio] = useState('');
   const [fechaFin, setFechaFin] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [filasPorPagina, setFilasPorPagina] = useState(7);
 
   const cargarDatos = async () => {
     setLoading(true);
@@ -33,6 +35,12 @@ export const TableroCliente = () => {
   useEffect(() => {
     cargarDatos();
   }, [fechaInicio, fechaFin]);
+
+  const pedidos = data?.tablaPedidos || [];
+  const paginasTotales = Math.max(1, Math.ceil(pedidos.length / filasPorPagina));
+  const paginaActual = Math.min(pagina, paginasTotales);
+  const inicioFilas = (paginaActual - 1) * filasPorPagina;
+  const pedidosVisibles = pedidos.slice(inicioFilas, inicioFilas + filasPorPagina);
 
   if (loading) {
     return (
@@ -63,14 +71,20 @@ export const TableroCliente = () => {
             <input
               type="date"
               value={fechaInicio}
-              onChange={(e) => setFechaInicio(e.target.value)}
+              onChange={(e) => {
+                setFechaInicio(e.target.value);
+                setPagina(1);
+              }}
               className="admin-input"
               style={{ width: 'auto', minHeight: '38px' }}
             />
             <input
               type="date"
               value={fechaFin}
-              onChange={(e) => setFechaFin(e.target.value)}
+              onChange={(e) => {
+                setFechaFin(e.target.value);
+                setPagina(1);
+              }}
               className="admin-input"
               style={{ width: 'auto', minHeight: '38px' }}
             />
@@ -175,14 +189,14 @@ export const TableroCliente = () => {
                 </tr>
               </thead>
               <tbody>
-                {(!data?.tablaPedidos || data.tablaPedidos.length === 0) ? (
+                {pedidos.length === 0 ? (
                   <tr>
                     <td colSpan="7" className="admin-table__empty">
                       No hay pedidos registrados en este periodo.
                     </td>
                   </tr>
                 ) : (
-                  data.tablaPedidos.map((row) => {
+                  pedidosVisibles.map((row) => {
                     const esCancelado = row.estado?.toLowerCase() === 'cancelado';
 
                     return (
@@ -265,6 +279,50 @@ export const TableroCliente = () => {
               </tbody>
             </table>
           </div>
+
+          <footer className="sd-client-pagination">
+            <label>
+              Filas por página
+              <select
+                value={filasPorPagina}
+                onChange={(e) => {
+                  setFilasPorPagina(Number(e.target.value));
+                  setPagina(1);
+                }}
+              >
+                <option value={7}>7</option>
+                <option value={14}>14</option>
+                <option value={28}>28</option>
+              </select>
+            </label>
+
+            <span>
+              {pedidos.length
+                ? `${inicioFilas + 1}-${Math.min(inicioFilas + filasPorPagina, pedidos.length)} de ${pedidos.length}`
+                : '0 de 0'}
+            </span>
+
+            <div className="sd-client-pagination__nav">
+              <button
+                type="button"
+                className="admin-btn admin-btn--outline admin-btn--sm"
+                aria-label="Página anterior"
+                disabled={paginaActual <= 1}
+                onClick={() => setPagina((actual) => Math.max(1, actual - 1))}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn--outline admin-btn--sm"
+                aria-label="Página siguiente"
+                disabled={paginaActual >= paginasTotales}
+                onClick={() => setPagina((actual) => Math.min(paginasTotales, actual + 1))}
+              >
+                ›
+              </button>
+            </div>
+          </footer>
         </section>
       </div>
     </div>

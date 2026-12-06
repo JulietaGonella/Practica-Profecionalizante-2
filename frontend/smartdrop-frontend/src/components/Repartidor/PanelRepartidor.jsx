@@ -1,5 +1,5 @@
 // src/components/Repartidor/PanelRepartidor.jsx
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   getPedidosDisponibles,
@@ -52,6 +52,7 @@ export const PanelRepartidor = () => {
   const [cambiandoVehiculo, setCambiandoVehiculo] = useState(false);
 
   const [vehiculoEditando, setVehiculoEditando] = useState(null);
+  const renovacionRef = useRef(null);
   const [formRenovacion, setFormRenovacion] = useState({
     cedula: null,
     seguro: null,
@@ -60,6 +61,16 @@ export const PanelRepartidor = () => {
     fecha_vencimiento_seguro: '',
     fecha_vencimiento_cedula: ''
   });
+
+  useEffect(() => {
+    if (!vehiculoEditando) return;
+
+    const frame = requestAnimationFrame(() => {
+      renovacionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [vehiculoEditando]);
 
   const [formVehiculo, setFormVehiculo] = useState({
     IDtipo_vehiculo: '',
@@ -856,7 +867,7 @@ export const PanelRepartidor = () => {
             </section>
 
             {vehiculoEditando && (
-              <section className="repartidor-subbox repartidor-subbox--danger">
+              <section ref={renovacionRef} className="repartidor-subbox repartidor-subbox--danger">
                 <div className="repartidor-subbox__head">
                   <h4 className="repartidor-subbox__title">
                     Renovar Documentación Vencida: {vehiculoEditando.tipo_vehiculo}

@@ -915,7 +915,8 @@ export const PanelAdministrador = () => {
                             <td data-label="Rol"><Badge tone="neutral">{usuario.rol}</Badge></td>
                             <td data-label="Acciones">
                               <div className="admin-cell-actions-group">
-                                {Number(usuario.id) !== Number(usuarioActual?.id) && (
+                                {Number(usuario.id) !== Number(usuarioActual?.id) &&
+                                  String(usuario.rol || '').trim().toLowerCase() !== 'cliente' && (
                                   <button
                                     type="button"
                                     onClick={() => handleEliminarUsuario(usuario)}
