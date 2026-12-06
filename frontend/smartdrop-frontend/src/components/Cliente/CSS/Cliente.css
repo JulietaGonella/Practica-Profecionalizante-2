@@ -860,6 +860,20 @@ Administrador.css se haya cargado primero.
   gap: 12px;
 }
 
+.sd-local-banner__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sd-local-banner__image {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
 .sd-local-banner__title {
   margin: 0;
   color: var(--sd-client-navy);

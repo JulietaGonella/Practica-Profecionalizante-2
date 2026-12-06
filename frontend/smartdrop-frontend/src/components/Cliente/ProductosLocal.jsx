@@ -5,7 +5,7 @@ import { estaLocalAbierto } from '../../utils/horarios';
 import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importación de los estilos unificados
 
-const API_URL = 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export const ProductosLocal = ({ locales, productos }) => {
   const { localId } = useParams();
@@ -22,6 +22,13 @@ export const ProductosLocal = ({ locales, productos }) => {
   const local = locales?.find(
     (l) => String(l.id) === String(localId)
   );
+
+  const imagenLocal = local?.logo_url || local?.foto_url || local?.banner_url;
+  const imagenLocalCompleta = imagenLocal
+    ? imagenLocal.startsWith('http')
+      ? imagenLocal
+      : `${API_URL}${imagenLocal}`
+    : null;
 
   const estaAbiertoPorHorario = local
     ? estaLocalAbierto(local, local.horarios)
@@ -121,7 +128,19 @@ export const ProductosLocal = ({ locales, productos }) => {
       {/* Banner del Local */}
       <div className={`sd-local-banner ${estaAbiertoPorHorario ? 'sd-local-banner--open' : 'sd-local-banner--closed'}`}>
         <div className="sd-local-banner__head">
-          <h2 className="sd-local-banner__title">{local.nombre}</h2>
+          <div className="sd-local-banner__identity">
+            {imagenLocalCompleta && (
+              <img
+                src={imagenLocalCompleta}
+                alt={`Imagen de ${local.nombre}`}
+                className="sd-local-banner__image"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            )}
+            <h2 className="sd-local-banner__title">{local.nombre}</h2>
+          </div>
           <span className={estaAbiertoPorHorario ? 'admin-badge admin-badge--success' : 'admin-badge admin-badge--error'}>
             <Icon name="dot" size={10} filled />
             {estaAbiertoPorHorario ? 'Abierto' : 'Cerrado fuera de horario'}
