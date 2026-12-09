@@ -1195,14 +1195,28 @@ Administrador.css se haya cargado primero.
   box-shadow: var(--sd-client-shadow-md);
 }
 
-.sd-cart-item__img {
+.sd-cart-item__image {
+  display: grid;
   flex: none;
+  place-items: center;
   width: 76px;
   height: 76px;
-  object-fit: cover;
+  overflow: hidden;
+  padding: 5px;
+  color: var(--sd-client-text-muted);
   background: var(--sd-client-surface-muted);
   border: 1px solid var(--sd-client-border);
   border-radius: 12px;
+  font-size: .65rem;
+  text-align: center;
+}
+
+.sd-cart-item__img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .sd-cart-item__info {
@@ -2054,7 +2068,7 @@ Administrador.css se haya cargado primero.
     padding: 14px;
   }
 
-  .sd-cart-item__img {
+  .sd-cart-item__image {
     width: 64px;
     height: 64px;
   }

@@ -22,6 +22,7 @@ export const CarritoPage = () => {
   } = useCart();
 
   const navigate = useNavigate();
+  const [imagenesFallidas, setImagenesFallidas] = useState({});
 
   // Estados de direcciones y ubicación GPS
   const [direcciones, setDirecciones] = useState([]);
@@ -298,16 +299,25 @@ export const CarritoPage = () => {
               const cantidadActual = item.cantidad || 1;
               const precioUnitario = item.precioUnitarioTotal || item.precio;
               const imagenCompleta = item.imagen_url ? `${API_URL}${item.imagen_url}` : null;
+              const imagenNoDisponible = !imagenCompleta || imagenesFallidas[imagenCompleta];
 
               return (
                 <div key={index} className="sd-cart-item">
-                  {imagenCompleta && (
-                    <img
-                      src={imagenCompleta}
-                      alt={item.nombre}
-                      className="sd-cart-item__img"
-                    />
-                  )}
+                  <div className="sd-cart-item__image">
+                    {imagenNoDisponible ? (
+                      <span>Imagen no disponible</span>
+                    ) : (
+                      <img
+                        src={imagenCompleta}
+                        alt={item.nombre}
+                        className="sd-cart-item__img"
+                        onError={() => setImagenesFallidas((prev) => ({
+                          ...prev,
+                          [imagenCompleta]: true
+                        }))}
+                      />
+                    )}
+                  </div>
 
                   <div className="sd-cart-item__info">
                     <h4 className="sd-cart-item__title">{item.nombre}</h4>

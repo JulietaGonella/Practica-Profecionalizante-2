@@ -8,6 +8,14 @@ import { DetalleProducto } from './DetalleProducto';
 import { Icon } from './icon';
 import './CSS/Cliente.css'; // 👈 Importamos los estilos unificados del cliente
 
+const estaDisponible = (valor) => {
+  if (valor === null || valor === undefined) return true;
+  if (typeof valor === 'object' && valor.data) {
+    return Number(valor.data[0]) === 1;
+  }
+  return Number(valor) === 1 || valor === true;
+};
+
 export const CatalogoCliente = ({ onAgregarAlCarrito }) => {
   const [locales, setLocales] = useState([]);
   const [productos, setProductos] = useState([]);
@@ -26,7 +34,7 @@ export const CatalogoCliente = ({ onAgregarAlCarrito }) => {
         ]);
 
         setLocales(localesData);
-        setProductos(productosData.filter((p) => Boolean(p.disponible)));
+        setProductos(productosData.filter((p) => estaDisponible(p.disponible)));
       } catch (err) {
         console.error('Error al cargar datos:', err);
         setError('No se pudieron obtener los datos del servidor.');
