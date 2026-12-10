@@ -20,6 +20,7 @@ export const LocalesLista = ({ locales = [] }) => {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('todas');
   const [categoriasLista, setCategoriasLista] = useState([]);
+  const [horaActualizacion, setHoraActualizacion] = useState(() => Date.now());
 
   useEffect(() => {
     const cargarCategorias = async () => {
@@ -31,6 +32,14 @@ export const LocalesLista = ({ locales = [] }) => {
       }
     };
     cargarCategorias();
+  }, []);
+
+  useEffect(() => {
+    const intervalo = window.setInterval(() => {
+      setHoraActualizacion(Date.now());
+    }, 60 * 1000);
+
+    return () => window.clearInterval(intervalo);
   }, []);
 
   const localesFiltrados = useMemo(() => {
@@ -61,7 +70,7 @@ export const LocalesLista = ({ locales = [] }) => {
       if (abiertoA === abiertoB) return 0;
       return abiertoA ? -1 : 1;
     });
-  }, [locales, busqueda, categoriaSeleccionada]);
+  }, [locales, busqueda, categoriaSeleccionada, horaActualizacion]);
 
   return (
     <div className="sd-container">

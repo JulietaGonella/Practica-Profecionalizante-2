@@ -235,15 +235,17 @@ export const DetallePedidoRepartidor = () => {
   const handleEjecutarConfirmacionRetiro = async () => {
     if (!localAConfirmar) return;
 
+    const idLocalConfirmado = localAConfirmar.id;
+
     try {
-      setAccionProcesando(`retiro_${localAConfirmar.id}`);
+      setAccionProcesando(`retiro_${idLocalConfirmado}`);
 
       await confirmarRetiroLocal(Number(ordenId), {
-        IDlocal: localAConfirmar.id
+        IDlocal: idLocalConfirmado
       });
 
       setLocalAConfirmar(null);
-      await cargarPedido();
+      await actualizarPedido();
 
     } catch (err) {
       setModalAviso({

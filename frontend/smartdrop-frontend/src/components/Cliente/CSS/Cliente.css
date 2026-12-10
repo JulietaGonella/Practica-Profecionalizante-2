@@ -713,7 +713,49 @@ Administrador.css se haya cargado primero.
 }
 
 .sd-store-card--closed {
-  background: var(--sd-client-surface-soft);
+  background: #F0F1F2;
+  border-color: #D8DCE1;
+  filter: saturate(.45);
+  box-shadow: none;
+}
+
+.sd-store-card--closed:hover {
+  transform: none;
+  border-color: #D8DCE1;
+  box-shadow: none;
+}
+
+.sd-store-card--closed .sd-store-card__img {
+  filter: grayscale(1);
+  opacity: .58;
+}
+
+.sd-store-card--closed .sd-store-card__img-fallback {
+  filter: grayscale(1);
+  opacity: .72;
+}
+
+.sd-store-card--closed .sd-store-card__title,
+.sd-store-card--closed .sd-store-card__address,
+.sd-store-card--closed .sd-store-tag,
+.sd-store-card--closed .sd-store-schedule-alert {
+  color: #7A8290;
+}
+
+.sd-store-card--closed .sd-store-tag {
+  background: #E6E8EB;
+  border-color: #D8DCE1;
+}
+
+.sd-store-card--closed .sd-store-schedule-alert {
+  background: #E8EAEC;
+  border-color: #D8DCE1;
+}
+
+.sd-store-card--closed .sd-store-card__footer .admin-btn {
+  color: #7A8290;
+  background: #E6E8EB;
+  border-color: #CCD1D7;
 }
 
 .sd-store-card__img-container {
